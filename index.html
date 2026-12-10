@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MaintTrack Pro | Industrial Maintenance & Dispatch</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            industrial: {
+              950: '#0b0f17',
+              900: '#111827',
+              800: '#1e293b',
+              700: '#334155',
+              amber: '#f59e0b',
+              amberDark: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar and touch ergonomics */
+    body {
+      -webkit-tap-highlight-color: transparent;
+      background-color: #f1f5f9;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Subtle industrial hazard stripe accent */
+    .hazard-border {
+      background: repeating-linear-gradient(
+        -45deg,
+        #f59e0b,
+        #f59e0b 10px,
+        #1e293b 10px,
+        #1e293b 20px
+      );
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- TOP HAZARD ACCENT BAR -->
+  <div class="h-1.5 w-full hazard-border"></div>
+
+  <!-- MAIN HEADER & ROLE NAVIGATION -->
+  <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-lg border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        
+        <!-- Brand & Status -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="bg-amber-500 text-slate-950 p-2 rounded-lg shadow-inner flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437l1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008z" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">MaintTrack <span class="text-amber-400">PRO</span></h1>
+                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  ● Plant Live
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 hidden sm:block">Facility CMMS, Floor Ticketing & Technician Dispatch</p>
+            </div>
+          </div>
+
+          <!-- Utility Buttons (Mobile Top Right) -->
+          <div class="flex items-center gap-1.5 md:hidden">
+            <button onclick="openGuideModal()" title="Google Sheets + Drive Setup Guide" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1 border border-slate-700">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Cloud Setup</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Role Switcher Tabs (Touch Friendly) -->
+        <nav class="grid grid-cols-3 md:flex bg-slate-950/90 p-1 rounded-xl border border-slate-800 gap-1" aria-label="Role Views">
+          <button id="tab-operator" onclick="switchView('operator')" class="role-tab flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="truncate">Submit Ticket</span>
+          </button>
+          <button id="tab-manager" onclick="switchView('manager')" class="role-tab flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+            </svg>
+            <span class="truncate">Manager Dispatch</span>
+            <span id="nav-unassigned-badge" class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-full bg-red-500 text-white">0</span>
+          </button>
+          <button id="tab-tech" onclick="switchView('tech')" class="role-tab flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span class="truncate">Tech Workbench</span>
+          </button>
+        </nav>
+
+        <!-- Desktop Utility Actions -->
+        <div class="hidden md:flex items-center gap-2">
+          <button onclick="openGuideModal()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+            </svg>
+            <span>Google Backend Guide</span>
+          </button>
+          <button onclick="confirmResetDemo()" title="Reset sample data" class="px-2.5 py-2 rounded-lg bg-slate-800/60 hover:bg-red-950/60 text-slate-400 hover:text-red-300 text-xs font-medium border border-slate-700/80 transition">
+            Reset Demo
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: FLOOR OPERATOR PORTAL ("SUBMIT TICKET")                       -->
+    <!-- ===================================================================== -->
+    <section id="view-operator" class="space-y-6">
+      <!-- Role Banner -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-600 mb-1">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span> Floor Operator Kiosk / Mobile
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Report Equipment or Facility Issue</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Snap a photo of the problem, select the machine or building, and dispatch directly to Maintenance.</p>
+        </div>
+        <div class="flex items-center gap-2 self-start sm:self-center">
+          <span class="text-xs font-mono bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg border border-slate-200">
+            Avg Response: <strong class="text-slate-900">18m</strong>
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Ticket Submission Form (7 cols on lg) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-800 px-5 py-3.5 text-white flex items-center justify-between">
+            <h3 class="font-bold text-base flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+              New Maintenance Work Request
+            </h3>
+            <span class="text-xs font-mono text-slate-300" id="new-ticket-preview-id">TKT-AUTO</span>
+          </div>
+
+          <form id="operator-ticket-form" onsubmit="handleTicketSubmit(event)" class="p-4 sm:p-6 space-y-5">
+            <!-- Row 1: Operator Name & Building -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="op-name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                  Your Name / Badge # <span class="text-red-500">*</span>
+                </label>
+                <input type="text" id="op-name" required placeholder="e.g. Carlos M. (#412)"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm font-medium text-slate-900 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none transition" />
+              </div>
+
+              <div>
+                <label for="op-building" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                  Building / Facility Area <span class="text-red-500">*</span>
+                </label>
+                <select id="op-building" required onchange="filterMachineSuggestions()"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm font-medium text-slate-900 bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none transition">
+                  <option value="">-- Select Building --</option>
+                  <option value="Maintenance Building 1">Maintenance Building 1</option>
+                  <option value="Dacor Building 2">Dacor Building 2</option>
+                  <option value="Warehouse Building 3">Warehouse Building 3</option>
+                  <option value="Dacor Building 4">Dacor Building 4</option>
+                  <option value="Warehouse Building 7">Warehouse Building 7</option>
+                  <option value="DM Cores">DM Cores</option>
+                  <option value="EM Cores">EM Cores</option>
+                  <option value="Windy Ridge">Windy Ridge</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Row 2: Machine / Asset Selector with Searchable Datalist + Quick Chips -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="op-machine" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Machine / Asset ID & Name <span class="text-red-500">*</span>
+                </label>
+                <button type="button" onclick="toggleMachineQuickList()" class="text-xs font-semibold text-amber-600 hover:text-amber-700 underline">
+                  Browse Asset List
+                </button>
+              </div>
+              <input type="text" id="op-machine" list="machine-datalist" required
+                placeholder="Type Machine ID or Name (e.g. CNC-104, Line 2 Wrapper)..."
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm font-medium text-slate-900 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none transition" />
+              <datalist id="machine-datalist"></datalist>
+
+              <!-- Quick Asset Picker Drawer -->
+              <div id="machine-quick-drawer" class="hidden mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200">
+                <p class="text-[11px] font-bold uppercase text-slate-500 mb-2">Tap an Asset to Select:</p>
+                <div id="machine-quick-chips" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+
+            <!-- Row 3: Priority Level (Large Touch Buttons) -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                Urgency / Priority Level <span class="text-red-500">*</span>
+              </label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="priority-selector-group">
+                <label class="cursor-pointer">
+                  <input type="radio" name="op-priority" value="Low" class="peer sr-only" />
+                  <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-slate-700 peer-checked:bg-slate-100 text-center transition">
+                    <div class="text-xs font-extrabold text-slate-700">LOW</div>
+                    <div class="text-[10px] text-slate-500 mt-0.5">Routine / Minor</div>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="op-priority" value="Medium" checked class="peer sr-only" />
+                  <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 text-center transition">
+                    <div class="text-xs font-extrabold text-blue-700">MEDIUM</div>
+                    <div class="text-[10px] text-slate-500 mt-0.5">Normal Repair</div>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="op-priority" value="High" class="peer sr-only" />
+                  <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center transition">
+                    <div class="text-xs font-extrabold text-amber-700">HIGH</div>
+                    <div class="text-[10px] text-slate-500 mt-0.5">Degraded Output</div>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="op-priority" value="Critical" class="peer sr-only" />
+                  <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-red-600 peer-checked:bg-red-50 text-center transition">
+                    <div class="text-xs font-extrabold text-red-600">CRITICAL</div>
+                    <div class="text-[10px] text-red-500 font-semibold mt-0.5">Line Down / Safety</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Row 4: Issue Category -->
+            <div>
+              <label for="op-category" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                Issue Category <span class="text-red-500">*</span>
+              </label>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <label class="cursor-pointer">
+                  <input type="radio" name="op-category" value="Mechanical" checked class="peer sr-only" />
+                  <div class="px-2.5 py-2.5 rounded-xl border border-slate-300 peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white text-center text-xs font-bold transition">
+                    Mechanical
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="op-category" value="Electrical" class="peer sr-only" />
+                  <div class="px-2.5 py-2.5 rounded-xl border border-slate-300 peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white text-center text-xs font-bold transition">
+                    Electrical
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="op-category" value="Hydraulic/Pneumatic" class="peer sr-only" />
+                  <div class="px-2.5 py-2.5 rounded-xl border border-slate-300 peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white text-center text-xs font-bold transition">
+                    Hydraulic / Air
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="op-category" value="Facility/Building" class="peer sr-only" />
+                  <div class="px-2.5 py-2.5 rounded-xl border border-slate-300 peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white text-center text-xs font-bold transition">
+                    Facility / Bldg
+                  </div>
+                </label>
+                <label class="cursor-pointer col-span-2 sm:col-span-1">
+                  <input type="radio" name="op-category" value="Safety" class="peer sr-only" />
+                  <div class="px-2.5 py-2.5 rounded-xl border border-slate-300 peer-checked:border-red-600 peer-checked:bg-red-600 peer-checked:text-white text-center text-xs font-bold transition">
+                    Safety Hazard
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Row 5: Problem Description -->
+            <div>
+              <label for="op-description" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                Problem Description & Symptoms <span class="text-red-500">*</span>
+              </label>
+              <textarea id="op-description" rows="3" required
+                placeholder="Describe what happened, error codes on HMI, unusual noises, leaks, or safety concerns..."
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm text-slate-900 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none transition"></textarea>
+            </div>
+
+            <!-- Row 6: Camera / Photo Upload with Instant Thumbnails -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                Attach Photos of the Problem (Camera or Gallery)
+              </label>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <label class="flex-1 cursor-pointer flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-xl border-2 border-dashed border-slate-300 hover:border-amber-500 bg-slate-50 hover:bg-amber-50/40 text-slate-700 font-bold text-sm transition">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span>Take Photo / Upload Image</span>
+                  <input type="file" id="op-photos" accept="image/*" capture="environment" multiple onchange="handleOperatorPhotoUpload(event)" class="hidden" />
+                </label>
+              </div>
+              <!-- Photo Previews Grid -->
+              <div id="op-photo-previews" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 mt-3 empty:hidden"></div>
+            </div>
+
+            <!-- Submit CTA -->
+            <div class="pt-2">
+              <button type="submit" class="w-full py-4 px-6 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-extrabold text-base shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+                <span>SUBMIT MAINTENANCE TICKET</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Recent Floor Submissions Live Feed (5 cols on lg) -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-100 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+              <h3 class="font-bold text-sm uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                Recent Floor Submissions
+              </h3>
+              <span class="text-xs font-mono text-slate-500" id="floor-feed-count">0 tickets</span>
+            </div>
+            <div id="floor-recent-list" class="divide-y divide-slate-100 max-h-[680px] overflow-y-auto">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: MAINTENANCE MANAGER DASHBOARD ("MANAGER DISPATCH")            -->
+    <!-- ===================================================================== -->
+    <section id="view-manager" class="hidden space-y-6">
+      
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Open / Unassigned</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-red-600 mt-1 font-mono" id="kpi-open">0</p>
+            <p class="text-[11px] text-slate-400 mt-1">Needs dispatch</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">In Progress</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1 font-mono" id="kpi-progress">0</p>
+            <p class="text-[11px] text-slate-400 mt-1">Techs actively working</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Waiting on Parts</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-purple-600 mt-1 font-mono" id="kpi-parts">0</p>
+            <p class="text-[11px] text-slate-400 mt-1">Parts ordered / staged</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Completed (Week)</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1 font-mono" id="kpi-completed">0</p>
+            <p class="text-[11px] text-slate-400 mt-1">Verified & logged</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Technician Workload & Daily/Weekly Schedule Overview -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <h3 class="font-bold text-sm sm:text-base">Technician Roster & Workload (Today vs. This Week)</h3>
+          </div>
+          <button onclick="openAddTechModal()" class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1 transition">
+            <span>+ Add Technician</span>
+          </button>
+        </div>
+        <div id="manager-tech-workload" class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50/70">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Ticket Dispatch Queue & Filters -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">Work Order Dispatch Queue</h3>
+              <p class="text-xs text-slate-500">Click any ticket to assign technicians, set Today/Week schedule windows, or inspect photos & machine history.</p>
+            </div>
+
+            <!-- Schedule Window Segmented Control -->
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 self-start">
+              <button onclick="setManagerScheduleFilter('all')" id="mgr-sched-all" class="mgr-sched-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">All Tickets</button>
+              <button onclick="setManagerScheduleFilter('Today')" id="mgr-sched-Today" class="mgr-sched-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Today's Schedule</button>
+              <button onclick="setManagerScheduleFilter('This Week')" id="mgr-sched-This Week" class="mgr-sched-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">This Week</button>
+            </div>
+          </div>
+
+          <!-- Search & Dropdown Filters -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <div class="lg:col-span-2 relative">
+              <input type="text" id="mgr-search" oninput="renderManagerDashboard()" placeholder="Search ID, machine, description, or tech..."
+                class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-amber-500 outline-none" />
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+
+            <select id="mgr-filter-status" onchange="renderManagerDashboard()" class="rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-bold text-slate-700 bg-white">
+              <option value="ALL">Status: All</option>
+              <option value="Open">Open (Unassigned)</option>
+              <option value="Assigned">Assigned</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Waiting on Parts">Waiting on Parts</option>
+              <option value="Completed">Completed</option>
+            </select>
+
+            <select id="mgr-filter-building" onchange="renderManagerDashboard()" class="rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-bold text-slate-700 bg-white">
+              <option value="ALL">Building: All</option>
+              <option value="Maintenance Building 1">Maintenance Building 1</option>
+              <option value="Dacor Building 2">Dacor Building 2</option>
+              <option value="Warehouse Building 3">Warehouse Building 3</option>
+              <option value="Dacor Building 4">Dacor Building 4</option>
+              <option value="Warehouse Building 7">Warehouse Building 7</option>
+              <option value="DM Cores">DM Cores</option>
+              <option value="EM Cores">EM Cores</option>
+              <option value="Windy Ridge">Windy Ridge</option>
+            </select>
+
+            <select id="mgr-filter-tech" onchange="renderManagerDashboard()" class="rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-bold text-slate-700 bg-white">
+              <option value="ALL">Tech: All Workers</option>
+              <option value="UNASSIGNED">⚠️ Unassigned Only</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Ticket List / Cards -->
+        <div id="manager-ticket-list" class="divide-y divide-slate-200">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: MAINTENANCE TECHNICIAN WORKBENCH ("TECH WORKBENCH")           -->
+    <!-- ===================================================================== -->
+    <section id="view-tech" class="hidden space-y-6">
+      
+      <!-- Tech Selector & Schedule Toggle Header -->
+      <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-800">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Technician Field Execution</span>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <label for="tech-active-selector" class="text-sm text-slate-300 font-medium">Viewing as:</label>
+              <select id="tech-active-selector" onchange="renderTechWorkbench()"
+                class="bg-slate-800 border border-slate-700 text-white font-extrabold text-base sm:text-lg rounded-xl px-3.5 py-2 focus:border-amber-500 outline-none">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+            <p id="tech-specialty-label" class="text-xs text-slate-400 pt-0.5"></p>
+          </div>
+
+          <!-- Day / Week Schedule Toggle -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div class="grid grid-cols-3 bg-slate-950 p-1 rounded-xl border border-slate-800">
+              <button onclick="setTechScheduleFilter('Today')" id="tech-sched-Today" class="tech-sched-btn px-3.5 py-2 rounded-lg text-xs font-bold transition">
+                Today's Tasks
+              </button>
+              <button onclick="setTechScheduleFilter('This Week')" id="tech-sched-This Week" class="tech-sched-btn px-3.5 py-2 rounded-lg text-xs font-bold transition">
+                This Week
+              </button>
+              <button onclick="setTechScheduleFilter('ALL')" id="tech-sched-ALL" class="tech-sched-btn px-3.5 py-2 rounded-lg text-xs font-bold transition">
+                All My Jobs
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tech Job Cards Container -->
+      <div id="tech-jobs-container" class="space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: TICKET DETAIL, DELEGATION & MACHINE HISTORY INSPECTOR          -->
+  <!-- ======================================================================= -->
+  <div id="ticket-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm overflow-y-auto p-2 sm:p-6">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-4">
+        
+        <!-- Modal Top Header -->
+        <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between border-b border-slate-800">
+          <div class="flex items-center gap-3">
+            <span id="modal-ticket-id" class="font-mono font-extrabold text-amber-400 text-base sm:text-lg">TKT-1001</span>
+            <span id="modal-ticket-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold">Open</span>
+          </div>
+          <button onclick="closeTicketModal()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-4 sm:p-6 space-y-6 max-h-[82vh] overflow-y-auto">
+          
+          <!-- Machine & Location Header Info -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-500 uppercase">
+                <span id="modal-building">Building</span>
+                <span>•</span>
+                <span id="modal-category">Category</span>
+                <span>•</span>
+                <span id="modal-priority-text">Priority</span>
+              </div>
+              <h3 id="modal-machine" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Machine Name</h3>
+              <p class="text-xs text-slate-500 mt-1">
+                Reported by <strong id="modal-reporter" class="text-slate-700">Operator</strong> on <span id="modal-created">Date</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Problem Description & Floor Photos -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="space-y-3">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Reported Problem Description</h4>
+              <div id="modal-description" class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200/80 text-sm text-slate-800 whitespace-pre-line"></div>
+              
+              <div>
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Floor Operator Photos</h4>
+                <div id="modal-floor-photos" class="grid grid-cols-3 gap-2"></div>
+              </div>
+            </div>
+
+            <!-- Manager Dispatch & Delegation Controls -->
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3.5">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                Manager Dispatch & Assignment
+              </h4>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Assign Technician</label>
+                  <select id="modal-assign-tech" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold bg-white">
+                    <option value="">-- Unassigned --</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Schedule Window</label>
+                  <select id="modal-schedule-window" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold bg-white">
+                    <option value="Today">Today</option>
+                    <option value="This Week">This Week</option>
+                    <option value="Backlog">Backlog / Next Week</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Priority Level</label>
+                  <select id="modal-priority-select" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold bg-white">
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                    <option value="Critical">Critical (Line Down)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Target Due Date</label>
+                  <input type="date" id="modal-due-date" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold bg-white" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Manager Dispatch Instructions</label>
+                <textarea id="modal-manager-notes" rows="2" placeholder="Parts location, lockout/tagout notes, shift priority..."
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-800"></textarea>
+              </div>
+
+              <button onclick="saveManagerDispatch()" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold text-xs uppercase tracking-wider transition">
+                Save Assignment & Schedule
+              </button>
+            </div>
+          </div>
+
+          <!-- Technician Repair Documentation & Completion Photos -->
+          <div class="border-t border-slate-200 pt-5 space-y-3">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Technician Work Execution & Completion Photos</h4>
+            <div id="modal-completion-photos" class="grid grid-cols-3 sm:grid-cols-5 gap-2 empty:hidden"></div>
+            <div id="modal-tech-summary" class="text-xs text-slate-500 italic">No completion photos uploaded yet.</div>
+          </div>
+
+          <!-- PERSISTENT MACHINE SERVICE HISTORY LOG -->
+          <div class="border-t border-slate-200 pt-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Persistent Machine Service Log (<span id="modal-history-machine-label" class="font-mono text-amber-700"></span>)
+              </h4>
+              <span class="text-[11px] text-slate-500">Visible to next technician</span>
+            </div>
+            <div id="modal-machine-history-list" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: ADD TECHNICIAN MODAL                                           -->
+  <!-- ======================================================================= -->
+  <div id="add-tech-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-bold text-sm">Add Maintenance Technician</h3>
+        <button onclick="closeAddTechModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="handleAddTechnician(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Technician Full Name</label>
+          <input type="text" id="new-tech-name" required placeholder="e.g. Jordan Miller" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Trade / Specialty</label>
+          <input type="text" id="new-tech-specialty" required placeholder="e.g. Controls & PLC / Industrial Electrician" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Shift</label>
+          <select id="new-tech-shift" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+            <option value="1st Shift (6:00 AM - 2:30 PM)">1st Shift (6:00 AM - 2:30 PM)</option>
+            <option value="2nd Shift (2:00 PM - 10:30 PM)">2nd Shift (2:00 PM - 10:30 PM)</option>
+            <option value="3rd Shift (10:00 PM - 6:30 AM)">3rd Shift (10:00 PM - 6:30 AM)</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddTechModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">Add to Roster</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 3: GOOGLE SHEETS + DRIVE + APPS SCRIPT DEPLOYMENT GUIDE           -->
+  <!-- ======================================================================= -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-4">
+        <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-mono text-xs font-extrabold">ZERO-COST CLOUD</span>
+            <h3 class="font-bold text-base">Production Deployment: GitHub Pages + Google Workspace</h3>
+          </div>
+          <button onclick="closeGuideModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
+        </div>
+        <div class="p-5 sm:p-6 space-y-4 text-sm text-slate-700 max-h-[80vh] overflow-y-auto">
+          <p class="leading-relaxed">
+            Currently, <strong>MaintTrack Pro</strong> saves all tickets, technician assignments, photos, and machine logs locally in your browser's <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">localStorage</code> so you can test the entire workflow immediately. When you are ready to deploy across shop floor tablets and phones with shared real-time data:
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-extrabold text-slate-900 text-xs uppercase mb-1">1. Host Frontend Free</div>
+              <p class="text-xs text-slate-600">Upload this single <code class="font-mono">index.html</code> file to a free <strong>GitHub Pages</strong> repository or internal intranet web server. Every QR code on a machine can link directly to it.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-extrabold text-slate-900 text-xs uppercase mb-1">2. Google Sheets Database</div>
+              <p class="text-xs text-slate-600">Create a Google Sheet with 3 tabs: <code class="font-mono">Tickets</code>, <code class="font-mono">Technicians</code>, and <code class="font-mono">Machine_Logs</code> to act as a live multi-user database.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-extrabold text-slate-900 text-xs uppercase mb-1">3. Google Drive Photo Vault</div>
+              <p class="text-xs text-slate-600">Use a <strong>Google Apps Script Web App</strong> endpoint (<code class="font-mono">doGet</code> / <code class="font-mono">doPost</code>) to save uploaded photos directly to a Google Drive folder and store shareable image URLs in the Sheet.</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 text-slate-200 rounded-xl p-4 font-mono text-xs overflow-x-auto">
+            <div class="text-amber-400 font-bold mb-1">// Sample Google Apps Script (doPost) Photo + Row Handler</div>
+            <pre class="leading-relaxed text-[11px]">function doPost(e) {
+  const data = JSON.parse(e.postData.contents);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const folder = DriveApp.getFolderById("YOUR_DRIVE_FOLDER_ID");
+  
+  // Convert base64 photo to Drive file & get public view link
+  const photoUrls = (data.photos || []).map((b64, idx) => {
+    const blob = Utilities.newBlob(Utilities.base64Decode(b64.split(',')[1]), 'image/jpeg', data.id + '_' + idx + '.jpg');
+    const file = folder.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    return "https://drive.google.com/uc?export=view&id=" + file.getId();
+  });
+
+  ss.getSheetByName("Tickets").appendRow([
+    data.id, new Date(), data.building, data.machine, data.priority, data.category, data.description, "Open", photoUrls.join(",")
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 4: FULLSCREEN PHOTO LIGHTBOX                                      -->
+  <!-- ======================================================================= -->
+  <div id="lightbox-modal" onclick="closeLightbox()" class="fixed inset-0 z-50 hidden bg-black/90 flex items-center justify-center p-4 cursor-zoom-out">
+    <div class="max-w-4xl max-h-[90vh] flex flex-col items-center">
+      <img id="lightbox-img" src="" alt="Inspection Photo" class="max-h-[82vh] w-auto rounded-xl shadow-2xl border border-slate-700 object-contain" />
+      <p id="lightbox-caption" class="text-white text-xs font-medium mt-3 bg-slate-900/90 px-4 py-1.5 rounded-full border border-slate-700"></p>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION JAVASCRIPT & STATE MANAGEMENT                               -->
+  <!-- ======================================================================= -->
+  <script>
+    const STORAGE_KEY = 'mainttrack_pro_state_v1';
+
+    // Helper: Generate clean SVG illustration data URLs for realistic demo photos
+    function createDemoSvgPhoto(title, subtitle, accentColor) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+        <rect width="600" height="400" fill="#1e293b"/>
+        <rect x="20" y="20" width="560" height="360" rx="16" fill="#0f172a" stroke="${accentColor}" stroke-width="4"/>
+        <circle cx="300" cy="155" r="46" fill="${accentColor}" fill-opacity="0.2" stroke="${accentColor}" stroke-width="3"/>
+        <path d="M282 155 l12 12 l26 -26" stroke="${accentColor}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="300" y="242" fill="#f8fafc" font-family="sans-serif" font-size="22" font-weight="bold" text-anchor="middle">${title}</text>
+        <text x="300" y="274" fill="#94a3b8" font-family="monospace" font-size="15" text-anchor="middle">${subtitle}</text>
+        <text x="300" y="345" fill="#64748b" font-family="monospace" font-size="12" text-anchor="middle">FLOOR CAMERA CAPTURE • VERIFIED TIMESTAMP</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    // Pre-populated Facility Assets
+    const FACILITY_MACHINES = [
+      { id: 'CNC-104', name: 'CNC-104 Haas VF-4 Vertical Mill', building: 'Dacor Building 2' },
+      { id: 'PRS-202', name: 'PRS-202 150-Ton Hydraulic Stamping Press', building: 'Dacor Building 2' },
+      { id: 'CNV-301', name: 'CNV-301 Main Palletizer Conveyor Line', building: 'Warehouse Building 3' },
+      { id: 'WLD-405', name: 'WLD-405 Robotic MIG Weld Cell #2', building: 'Dacor Building 4' },
+      { id: 'CMP-101', name: 'CMP-101 Atlas Copco 75HP Air Compressor', building: 'Maintenance Building 1' },
+      { id: 'WRP-702', name: 'WRP-702 Automated Stretch Wrapper B', building: 'Warehouse Building 7' },
+      { id: 'COR-501', name: 'COR-501 DM Core Baking Oven #1', building: 'DM Cores' },
+      { id: 'COR-604', name: 'COR-604 EM Core Sand Mixer & Hopper', building: 'EM Cores' },
+      { id: 'HVAC-801', name: 'HVAC-801 Rooftop Makeup Air Unit #3', building: 'Windy Ridge' },
+      { id: 'FORK-12', name: 'FORK-12 Hyster Electric Reach Truck #12', building: 'Warehouse Building 3' }
+    ];
+
+    // Default Seed Data
+    function getDefaultState() {
+      const todayStr = new Date().toISOString().split('T')[0];
+      return {
+        currentView: 'operator',
+        managerScheduleFilter: 'all',
+        techScheduleFilter: 'Today',
+        activeTechId: 'TECH-01',
+        technicians: [
+          { id: 'TECH-01', name: 'Mike Vance', specialty: 'Master Millwright & Hydraulics', shift: '1st Shift (6:00 AM - 2:30 PM)' },
+          { id: 'TECH-02', name: 'Sarah Jenkins', specialty: 'Controls, PLC & Industrial Electrical', shift: '1st Shift (6:00 AM - 2:30 PM)' },
+          { id: 'TECH-03', name: 'Devin Brooks', specialty: 'HVAC, Pneumatics & Facility Systems', shift: '2nd Shift (2:00 PM - 10:30 PM)' },
+          { id: 'TECH-04', name: 'Carlos Rivera', specialty: 'Welding, Fabrication & Conveyors', shift: '1st Shift (6:00 AM - 2:30 PM)' }
+        ],
+        tickets: [
+          {
+            id: 'TKT-1042',
+            createdAt: 'Today, 07:15 AM',
+            reporter: 'T. Alvarez (#209)',
+            building: 'Dacor Building 2',
+            machine: 'PRS-202 150-Ton Hydraulic Stamping Press',
+            priority: 'Critical',
+            category: 'Hydraulic/Pneumatic',
+            description: 'Main manifold pressure dropping below 1,800 PSI during downstroke. Visible hydraulic oil weeping near port B solenoid valve.',
+            status: 'In Progress',
+            assignedTechId: 'TECH-01',
+            scheduleWindow: 'Today',
+            dueDate: todayStr,
+            managerNotes: 'Priority #1 for morning shift. Spare Parker manifold O-ring kit is staged in Crib Bin B-14.',
+            floorPhotos: [
+              createDemoSvgPhoto('Hydraulic Manifold Leak', 'PRS-202 • Port B Weeping', '#ef4444')
+            ],
+            completionPhotos: []
+          },
+          {
+            id: 'TKT-1043',
+            createdAt: 'Today, 07:48 AM',
+            reporter: 'K. Patel (#118)',
+            building: 'Dacor Building 4',
+            machine: 'WLD-405 Robotic MIG Weld Cell #2',
+            priority: 'High',
+            category: 'Electrical',
+            description: 'Light curtain intermittently faulting with Code E-42 when operator indexes rotary table. Causing 5-minute resets every hour.',
+            status: 'Assigned',
+            assignedTechId: 'TECH-02',
+            scheduleWindow: 'Today',
+            dueDate: todayStr,
+            managerNotes: 'Check emitter/receiver alignment and M12 quick-disconnect cable for weld spatter damage.',
+            floorPhotos: [
+              createDemoSvgPhoto('HMI Fault Code E-42', 'WLD-405 Safety Curtain', '#f59e0b')
+            ],
+            completionPhotos: []
+          },
+          {
+            id: 'TKT-1044',
+            createdAt: 'Today, 08:12 AM',
+            reporter: 'B. Miller (#304)',
+            building: 'Warehouse Building 3',
+            machine: 'CNV-301 Main Palletizer Conveyor Line',
+            priority: 'High',
+            category: 'Mechanical',
+            description: 'Grinding noise coming from Zone 3 tail pulley bearing. Belt tracking slightly to the north side.',
+            status: 'Open',
+            assignedTechId: '',
+            scheduleWindow: 'Today',
+            dueDate: todayStr,
+            managerNotes: '',
+            floorPhotos: [
+              createDemoSvgPhoto('Zone 3 Tail Bearing', 'CNV-301 • Belt Tracking Offset', '#f59e0b')
+            ],
+            completionPhotos: []
+          },
+          {
+            id: 'TKT-1045',
+            createdAt: 'Yesterday, 03:20 PM',
+            reporter: 'R. Chen (#415)',
+            building: 'DM Cores',
+            machine: 'COR-501 DM Core Baking Oven #1',
+            priority: 'Medium',
+            category: 'Facility/Building',
+            description: 'Exhaust damper actuator sluggish to open on startup cycle. Takes ~45 seconds to clear purge switch.',
+            status: 'Waiting on Parts',
+            assignedTechId: 'TECH-03',
+            scheduleWindow: 'This Week',
+            dueDate: todayStr,
+            managerNotes: 'Belimo replacement actuator ordered via Grainger PO #88412 (arriving Thursday morning).',
+            floorPhotos: [],
+            completionPhotos: []
+          },
+          {
+            id: 'TKT-1041',
+            createdAt: '2 days ago',
+            reporter: 'M. Davis (#102)',
+            building: 'Dacor Building 2',
+            machine: 'CNC-104 Haas VF-4 Vertical Mill',
+            priority: 'Medium',
+            category: 'Mechanical',
+            description: 'Coolant washdown pump losing prime and low flow through spindle nozzles.',
+            status: 'Completed',
+            assignedTechId: 'TECH-01',
+            scheduleWindow: 'This Week',
+            dueDate: todayStr,
+            managerNotes: 'Clean sump strainer and verify check valve.',
+            floorPhotos: [],
+            completionPhotos: [
+              createDemoSvgPhoto('Sump & Pump Restored', 'CNC-104 • 45 PSI Verified', '#10b981')
+            ]
+          }
+        ],
+        machineLogs: [
+          {
+            id: 'LOG-901',
+            machine: 'PRS-202 150-Ton Hydraulic Stamping Press',
+            ticketId: 'TKT-0988',
+            date: 'Nov 28, 2026',
+            techName: 'Mike Vance',
+            note: 'Replaced main proportional relief valve cartridge and flushed 40 gal AW-46 hydraulic fluid. Note for next tech: Port B fitting threads are slightly worn—use Loctite 545 hydraulic sealant if servicing manifold.'
+          },
+          {
+            id: 'LOG-902',
+            machine: 'CNC-104 Haas VF-4 Vertical Mill',
+            ticketId: 'TKT-1041',
+            date: 'Dec 08, 2026',
+            techName: 'Mike Vance',
+            note: 'Pulled coolant pump #2, cleared fine aluminum swarf from impeller housing, and installed new brass inline check valve. Flow meter back to 4.2 GPM.'
+          },
+          {
+            id: 'LOG-903',
+            machine: 'WLD-405 Robotic MIG Weld Cell #2',
+            ticketId: 'TKT-0995',
+            date: 'Dec 02, 2026',
+            techName: 'Sarah Jenkins',
+            note: 'Updated safety relay firmware and tightened lower mounting bracket on Zone B light curtain. If E-42 returns, inspect the 15ft M12 homer-run cable routed under the rotary base.'
+          }
+        ]
+      };
+    }
+
+    // Load or Initialize State
+    let appState = (() => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.warn('LocalStorage read error, falling back to default:', e);
+      }
+      return getDefaultState();
+    })();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Storage limit reached (too many large photos). Older demo photos may need clearing.', 'error');
+      }
+      updateUnassignedBadge();
+    }
+
+    // Temporary buffer for photos attached during new ticket creation
+    let pendingOperatorPhotos = [];
+    // Temporary buffer for photos attached by technicians per ticket
+    let pendingTechCompletionPhotos = {};
+    // Currently open modal ticket ID
+    let activeModalTicketId = null;
+
+    // =========================================================================
+    // INITIALIZATION & NAVIGATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      populateMachineHelpers();
+      populateTechnicianDropdowns();
+      updateNewTicketIdPreview();
+      switchView(appState.currentView || 'operator');
+    });
+
+    function switchView(viewName) {
+      appState.currentView = viewName;
+      saveState();
+
+      ['operator', 'manager', 'tech'].forEach(v => {
+        const section = document.getElementById(`view-${v}`);
+        const tab = document.getElementById(`tab-${v}`);
+        if (v === viewName) {
+          section.classList.remove('hidden');
+          tab.classList.add('bg-amber-500', 'text-slate-950', 'shadow');
+          tab.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-slate-800/60');
+        } else {
+          section.classList.add('hidden');
+          tab.classList.remove('bg-amber-500', 'text-slate-950', 'shadow');
+          tab.classList.add('text-slate-300', 'hover:text-white', 'hover:bg-slate-800/60');
+        }
+      });
+
+      if (viewName === 'operator') renderOperatorFeed();
+      if (viewName === 'manager') renderManagerDashboard();
+      if (viewName === 'tech') renderTechWorkbench();
+    }
+
+    function updateUnassignedBadge() {
+      const unassignedCount = appState.tickets.filter(t => t.status === 'Open' || !t.assignedTechId).length;
+      const badge = document.getElementById('nav-unassigned-badge');
+      badge.textContent = unassignedCount;
+      if (unassignedCount > 0) {
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function updateNewTicketIdPreview() {
+      const nextNum = 1046 + appState.tickets.length;
+      document.getElementById('new-ticket-preview-id').textContent = `NEXT: TKT-${nextNum}`;
+    }
+
+    // =========================================================================
+    // IMAGE COMPRESSION HELPER (Prevents localStorage quota overflow on mobile)
+    // =========================================================================
+    function compressImageFile(file, maxWidth = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // VIEW 1: FLOOR OPERATOR LOGIC
+    // =========================================================================
+    function populateMachineHelpers() {
+      const datalist = document.getElementById('machine-datalist');
+      const chipsContainer = document.getElementById('machine-quick-chips');
+      const selectedBldg = document.getElementById('op-building').value;
+
+      const filtered = selectedBldg
+        ? FACILITY_MACHINES.filter(m => m.building === selectedBldg)
+        : FACILITY_MACHINES;
+
+      datalist.innerHTML = filtered.map(m => `<option value="${m.name}">${m.building}</option>`).join('');
+      chipsContainer.innerHTML = filtered.map(m => `
+        <button type="button" onclick="selectQuickMachine('${m.name.replace(/'/g, "\\'")}', '${m.building.replace(/'/g, "\\'")}')"
+          class="text-left px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-50 border border-slate-300 hover:border-amber-400 text-xs font-medium text-slate-700 transition">
+          <span class="font-mono font-bold text-slate-900">${m.id}</span> · ${m.name.replace(m.id + ' ', '')}
+        </button>
+      `).join('');
+    }
+
+    function filterMachineSuggestions() {
+      populateMachineHelpers();
+    }
+
+    function toggleMachineQuickList() {
+      const drawer = document.getElementById('machine-quick-drawer');
+      drawer.classList.toggle('hidden');
+      populateMachineHelpers();
+    }
+
+    function selectQuickMachine(machineName, buildingName) {
+      document.getElementById('op-machine').value = machineName;
+      if (!document.getElementById('op-building').value) {
+        document.getElementById('op-building').value = buildingName;
+      }
+      document.getElementById('machine-quick-drawer').classList.add('hidden');
+    }
+
+    async function handleOperatorPhotoUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImageFile(file);
+          pendingOperatorPhotos.push(dataUrl);
+        } catch (err) {
+          showToast('Could not process one of the images.', 'error');
+        }
+      }
+      event.target.value = '';
+      renderOperatorPhotoPreviews();
+    }
+
+    function removeOperatorPhoto(index) {
+      pendingOperatorPhotos.splice(index, 1);
+      renderOperatorPhotoPreviews();
+    }
+
+    function renderOperatorPhotoPreviews() {
+      const container = document.getElementById('op-photo-previews');
+      container.innerHTML = pendingOperatorPhotos.map((src, idx) => `
+        <div class="relative group rounded-xl overflow-hidden border border-slate-300 aspect-video bg-slate-100">
+          <img src="${src}" class="w-full h-full object-cover" alt="Preview ${idx + 1}" />
+          <button type="button" onclick="removeOperatorPhoto(${idx})"
+            class="absolute top-1 right-1 bg-red-600 text-white rounded-full w-6 h-6 text-xs font-bold flex items-center justify-center shadow">
+            ✕
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function handleTicketSubmit(event) {
+      event.preventDefault();
+
+      const reporter = document.getElementById('op-name').value.trim();
+      const building = document.getElementById('op-building').value;
+      const machine = document.getElementById('op-machine').value.trim();
+      const priority = document.querySelector('input[name="op-priority"]:checked').value;
+      const category = document.querySelector('input[name="op-category"]:checked').value;
+      const description = document.getElementById('op-description').value.trim();
+
+      const nextNum = 1046 + appState.tickets.length;
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const todayStr = now.toISOString().split('T')[0];
+
+      const newTicket = {
+        id: `TKT-${nextNum}`,
+        createdAt: `Today, ${timeStr}`,
+        reporter,
+        building,
+        machine,
+        priority,
+        category,
+        description,
+        status: 'Open',
+        assignedTechId: '',
+        scheduleWindow: priority === 'Critical' || priority === 'High' ? 'Today' : 'This Week',
+        dueDate: todayStr,
+        managerNotes: '',
+        floorPhotos: [...pendingOperatorPhotos],
+        completionPhotos: []
+      };
+
+      appState.tickets.unshift(newTicket);
+      saveState();
+
+      // Reset form fields except operator name for rapid subsequent entries
+      document.getElementById('op-machine').value = '';
+      document.getElementById('op-description').value = '';
+      pendingOperatorPhotos = [];
+      renderOperatorPhotoPreviews();
+      updateNewTicketIdPreview();
+      renderOperatorFeed();
+
+      showToast(`Ticket ${newTicket.id} dispatched to Maintenance!`, 'success');
+    }
+
+    function renderOperatorFeed() {
+      const list = document.getElementById('floor-recent-list');
+      document.getElementById('floor-feed-count').textContent = `${appState.tickets.length} total`;
+
+      list.innerHTML = appState.tickets.slice(0, 12).map(t => {
+        const assignedTech = appState.technicians.find(tech => tech.id === t.assignedTechId);
+        return `
+          <div onclick="openTicketModal('${t.id}')" class="p-4 hover:bg-slate-50 cursor-pointer transition space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-extrabold text-xs text-slate-900">${t.id}</span>
+                ${getPriorityBadge(t.priority)}
+              </div>
+              ${getStatusBadge(t.status)}
+            </div>
+            <div>
+              <p class="font-bold text-sm text-slate-900">${escapeHtml(t.machine)}</p>
+              <p class="text-xs text-slate-500">${escapeHtml(t.building)} • ${escapeHtml(t.category)}</p>
+            </div>
+            <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(t.description)}</p>
+            <div class="flex items-center justify-between pt-1 text-[11px] text-slate-400">
+              <span>By ${escapeHtml(t.reporter)} • ${t.createdAt}</span>
+              <span class="font-semibold text-slate-600">
+                ${assignedTech ? `Tech: ${escapeHtml(assignedTech.name)}` : 'Awaiting Dispatch'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // VIEW 2: MANAGER DISPATCH DASHBOARD
+    // =========================================================================
+    function populateTechnicianDropdowns() {
+      const mgrFilter = document.getElementById('mgr-filter-tech');
+      const modalAssign = document.getElementById('modal-assign-tech');
+      const techWorkbenchSel = document.getElementById('tech-active-selector');
+
+      const currentMgrFilter = mgrFilter.value;
+
+      mgrFilter.innerHTML = `
+        <option value="ALL">Tech: All Workers</option>
+        <option value="UNASSIGNED">⚠️ Unassigned Only</option>
+        ${appState.technicians.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('')}
+      `;
+      if (currentMgrFilter) mgrFilter.value = currentMgrFilter;
+
+      modalAssign.innerHTML = `
+        <option value="">-- Unassigned --</option>
+        ${appState.technicians.map(t => `<option value="${t.id}">${escapeHtml(t.name)} (${escapeHtml(t.specialty.split('&')[0].trim())})</option>`).join('')}
+      `;
+
+      techWorkbenchSel.innerHTML = appState.technicians.map(t => `
+        <option value="${t.id}">${escapeHtml(t.name)}</option>
+      `).join('');
+      if (appState.activeTechId) {
+        techWorkbenchSel.value = appState.activeTechId;
+      }
+    }
+
+    function setManagerScheduleFilter(windowVal) {
+      appState.managerScheduleFilter = windowVal;
+      saveState();
+      renderManagerDashboard();
+    }
+
+    function renderManagerDashboard() {
+      // Update KPIs
+      document.getElementById('kpi-open').textContent = appState.tickets.filter(t => t.status === 'Open' || !t.assignedTechId).length;
+      document.getElementById('kpi-progress').textContent = appState.tickets.filter(t => t.status === 'In Progress').length;
+      document.getElementById('kpi-parts').textContent = appState.tickets.filter(t => t.status === 'Waiting on Parts').length;
+      document.getElementById('kpi-completed').textContent = appState.tickets.filter(t => t.status === 'Completed').length;
+
+      // Update Schedule Segmented Buttons
+      ['all', 'Today', 'This Week'].forEach(key => {
+        const btn = document.getElementById(`mgr-sched-${key}`);
+        if (appState.managerScheduleFilter === key) {
+          btn.classList.add('bg-slate-900', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'hover:text-slate-900');
+        } else {
+          btn.classList.remove('bg-slate-900', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'hover:text-slate-900');
+        }
+      });
+
+      // Render Technician Workload Cards
+      const workloadContainer = document.getElementById('manager-tech-workload');
+      workloadContainer.innerHTML = appState.technicians.map(tech => {
+        const techTickets = appState.tickets.filter(t => t.assignedTechId === tech.id && t.status !== 'Completed');
+        const todayCount = techTickets.filter(t => t.scheduleWindow === 'Today').length;
+        const weekCount = techTickets.filter(t => t.scheduleWindow === 'This Week').length;
+        const inProgressCount = techTickets.filter(t => t.status === 'In Progress').length;
+
+        return `
+          <div onclick="filterManagerByTech('${tech.id}')" class="cursor-pointer bg-white hover:border-amber-400 rounded-xl p-3.5 border border-slate-200 shadow-sm transition">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="font-extrabold text-sm text-slate-900">${escapeHtml(tech.name)}</h4>
+                <p class="text-[11px] text-slate-500 line-clamp-1">${escapeHtml(tech.specialty)}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono text-xs font-bold">
+                ${techTickets.length} Active
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 mt-3 pt-2.5 border-t border-slate-100 text-center">
+              <div class="bg-amber-50 rounded-lg py-1">
+                <div class="text-xs font-extrabold text-amber-700 font-mono">${todayCount}</div>
+                <div class="text-[10px] font-semibold text-amber-600">Today</div>
+              </div>
+              <div class="bg-blue-50 rounded-lg py-1">
+                <div class="text-xs font-extrabold text-blue-700 font-mono">${weekCount}</div>
+                <div class="text-[10px] font-semibold text-blue-600">This Wk</div>
+              </div>
+              <div class="bg-emerald-50 rounded-lg py-1">
+                <div class="text-xs font-extrabold text-emerald-700 font-mono">${inProgressCount}</div>
+                <div class="text-[10px] font-semibold text-emerald-600">Active</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Filter Tickets for Queue
+      const searchVal = document.getElementById('mgr-search').value.toLowerCase().trim();
+      const statusFilter = document.getElementById('mgr-filter-status').value;
+      const buildingFilter = document.getElementById('mgr-filter-building').value;
+      const techFilter = document.getElementById('mgr-filter-tech').value;
+
+      const filteredTickets = appState.tickets.filter(t => {
+        if (appState.managerScheduleFilter !== 'all' && t.scheduleWindow !== appState.managerScheduleFilter) return false;
+        if (statusFilter !== 'ALL' && t.status !== statusFilter) return false;
+        if (buildingFilter !== 'ALL' && t.building !== buildingFilter) return false;
+        if (techFilter === 'UNASSIGNED' && t.assignedTechId) return false;
+        if (techFilter !== 'ALL' && techFilter !== 'UNASSIGNED' && t.assignedTechId !== techFilter) return false;
+
+        if (searchVal) {
+          const techObj = appState.technicians.find(x => x.id === t.assignedTechId);
+          const hay = `${t.id} ${t.machine} ${t.building} ${t.description} ${t.reporter} ${techObj ? techObj.name : ''}`.toLowerCase();
+          if (!hay.includes(searchVal)) return false;
+        }
+        return true;
+      });
+
+      const listContainer = document.getElementById('manager-ticket-list');
+      if (filteredTickets.length === 0) {
+        listContainer.innerHTML = `
+          <div class="p-10 text-center text-slate-500">
+            <p class="font-bold text-sm">No work orders match your current filters.</p>
+            <button onclick="resetManagerFilters()" class="mt-2 text-xs font-bold text-amber-600 underline">Clear All Filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = filteredTickets.map(t => {
+        const tech = appState.technicians.find(x => x.id === t.assignedTechId);
+        const totalPhotos = (t.floorPhotos?.length || 0) + (t.completionPhotos?.length || 0);
+
+        return `
+          <div class="p-4 sm:p-5 hover:bg-slate-50/90 transition flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div onclick="openTicketModal('${t.id}')" class="cursor-pointer space-y-1.5 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono font-extrabold text-sm text-slate-900">${t.id}</span>
+                ${getPriorityBadge(t.priority)}
+                ${getStatusBadge(t.status)}
+                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-bold border border-slate-200">
+                  📅 ${escapeHtml(t.scheduleWindow || 'Unscheduled')}
+                </span>
+                ${totalPhotos > 0 ? `<span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 text-[11px] font-bold border border-sky-200">📷 ${totalPhotos} Photo${totalPhotos > 1 ? 's' : ''}</span>` : ''}
+              </div>
+
+              <h4 class="font-extrabold text-base text-slate-900">${escapeHtml(t.machine)}</h4>
+              <p class="text-xs font-semibold text-slate-500">${escapeHtml(t.building)} • ${escapeHtml(t.category)} • Reported ${t.createdAt} by ${escapeHtml(t.reporter)}</p>
+              <p class="text-sm text-slate-700 line-clamp-2 pt-0.5">${escapeHtml(t.description)}</p>
+            </div>
+
+            <!-- Quick Delegation Controls Right on Row -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100 shrink-0">
+              <select aria-label="Quick Assign Technician" onchange="quickAssignTicket('${t.id}', this.value)"
+                class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white text-slate-800 focus:border-amber-500 outline-none">
+                <option value="">⚠️ Unassigned</option>
+                ${appState.technicians.map(worker => `
+                  <option value="${worker.id}" ${t.assignedTechId === worker.id ? 'selected' : ''}>
+                    👷 ${escapeHtml(worker.name)}
+                  </option>
+                `).join('')}
+              </select>
+
+              <select aria-label="Quick Schedule Window" onchange="quickScheduleTicket('${t.id}', this.value)"
+                class="rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-bold bg-white text-slate-700 focus:border-amber-500 outline-none">
+                <option value="Today" ${t.scheduleWindow === 'Today' ? 'selected' : ''}>Today</option>
+                <option value="This Week" ${t.scheduleWindow === 'This Week' ? 'selected' : ''}>This Week</option>
+                <option value="Backlog" ${t.scheduleWindow === 'Backlog' ? 'selected' : ''}>Backlog</option>
+              </select>
+
+              <button onclick="openTicketModal('${t.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                Inspect / Notes
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterManagerByTech(techId) {
+      const sel = document.getElementById('mgr-filter-tech');
+      sel.value = sel.value === techId ? 'ALL' : techId;
+      renderManagerDashboard();
+    }
+
+    function resetManagerFilters() {
+      appState.managerScheduleFilter = 'all';
+      document.getElementById('mgr-search').value = '';
+      document.getElementById('mgr-filter-status').value = 'ALL';
+      document.getElementById('mgr-filter-building').value = 'ALL';
+      document.getElementById('mgr-filter-tech').value = 'ALL';
+      renderManagerDashboard();
+    }
+
+    function quickAssignTicket(ticketId, techId) {
+      const ticket = appState.tickets.find(t => t.id === ticketId);
+      if (!ticket) return;
+      ticket.assignedTechId = techId;
+      if (techId && ticket.status === 'Open') {
+        ticket.status = 'Assigned';
+      } else if (!techId) {
+        ticket.status = 'Open';
+      }
+      saveState();
+      renderManagerDashboard();
+      const tech = appState.technicians.find(x => x.id === techId);
+      showToast(tech ? `Assigned ${ticketId} to ${tech.name}` : `Unassigned ${ticketId}`, 'info');
+    }
+
+    function quickScheduleTicket(ticketId, windowVal) {
+      const ticket = appState.tickets.find(t => t.id === ticketId);
+      if (!ticket) return;
+      ticket.scheduleWindow = windowVal;
+      saveState();
+      renderManagerDashboard();
+      showToast(`${ticketId} scheduled for ${windowVal}`, 'info');
+    }
+
+    // =========================================================================
+    // VIEW 3: MAINTENANCE TECHNICIAN WORKBENCH
+    // =========================================================================
+    function setTechScheduleFilter(windowVal) {
+      appState.techScheduleFilter = windowVal;
+      saveState();
+      renderTechWorkbench();
+    }
+
+    function renderTechWorkbench() {
+      const selector = document.getElementById('tech-active-selector');
+      appState.activeTechId = selector.value;
+      saveState();
+
+      const activeTech = appState.technicians.find(t => t.id === appState.activeTechId);
+      document.getElementById('tech-specialty-label').textContent = activeTech
+        ? `${activeTech.specialty} • ${activeTech.shift}`
+        : '';
+
+      // Update Schedule Toggle Buttons
+      ['Today', 'This Week', 'ALL'].forEach(key => {
+        const btn = document.getElementById(`tech-sched-${key}`);
+        if (appState.techScheduleFilter === key) {
+          btn.classList.add('bg-amber-500', 'text-slate-950');
+          btn.classList.remove('text-slate-300', 'hover:text-white');
+        } else {
+          btn.classList.remove('bg-amber-500', 'text-slate-950');
+          btn.classList.add('text-slate-300', 'hover:text-white');
+        }
+      });
+
+      const myTickets = appState.tickets.filter(t => {
+        if (t.assignedTechId !== appState.activeTechId) return false;
+        if (appState.techScheduleFilter !== 'ALL' && t.scheduleWindow !== appState.techScheduleFilter) return false;
+        return true;
+      });
+
+      const container = document.getElementById('tech-jobs-container');
+      if (myTickets.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-10 text-center border border-slate-200 shadow-sm">
+            <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h3 class="font-extrabold text-slate-900 text-base">No tasks in "${appState.techScheduleFilter}"</h3>
+            <p class="text-xs text-slate-500 mt-1">Switch to "All My Jobs" or check with Manager Dispatch for new work orders.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = myTickets.map(t => {
+        const machineHistory = appState.machineLogs.filter(log => log.machine === t.machine);
+        const stagedPhotos = pendingTechCompletionPhotos[t.id] || [];
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Job Card Header -->
+            <div class="bg-slate-50 px-4 sm:px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono font-extrabold text-sm text-slate-900">${t.id}</span>
+                  ${getPriorityBadge(t.priority)}
+                  ${getStatusBadge(t.status)}
+                  <span class="px-2 py-0.5 rounded bg-slate-200/70 text-slate-700 text-[11px] font-bold">
+                    📅 ${escapeHtml(t.scheduleWindow)}
+                  </span>
+                </div>
+                <h3 class="text-lg font-extrabold text-slate-900 mt-1">${escapeHtml(t.machine)}</h3>
+                <p class="text-xs font-semibold text-slate-500">${escapeHtml(t.building)} • ${escapeHtml(t.category)} • Reported ${t.createdAt}</p>
+              </div>
+              <button onclick="openTicketModal('${t.id}')" class="self-start sm:self-center px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700">
+                Full Details
+              </button>
+            </div>
+
+            <div class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <!-- Left Column: Problem Info, Photos & Persistent Machine History (6 cols) -->
+              <div class="lg:col-span-6 space-y-4">
+                <div>
+                  <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Operator Problem Report</h4>
+                  <p class="text-sm text-slate-800 bg-slate-50 p-3.5 rounded-xl border border-slate-200">${escapeHtml(t.description)}</p>
+                </div>
+
+                ${t.managerNotes ? `
+                  <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                    <strong>Manager Dispatch Note:</strong> ${escapeHtml(t.managerNotes)}
+                  </div>
+                ` : ''}
+
+                <!-- Floor Photos -->
+                ${t.floorPhotos && t.floorPhotos.length > 0 ? `
+                  <div>
+                    <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Floor Photos (Tap to Enlarge)</h4>
+                    <div class="grid grid-cols-3 gap-2">
+                      ${t.floorPhotos.map((src, i) => `
+                        <img src="${src}" onclick="openLightbox('${src}', '${t.id} Floor Photo #${i + 1}')"
+                          class="cursor-zoom-in rounded-xl border border-slate-300 aspect-video object-cover w-full hover:opacity-90 transition" />
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+
+                <!-- Persistent Machine Service History for Next Tech -->
+                <div class="bg-slate-900 text-slate-200 rounded-xl p-4 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                      Machine History & Handoff Log (${machineHistory.length})
+                    </h4>
+                  </div>
+                  ${machineHistory.length === 0 ? `
+                    <p class="text-xs text-slate-400 italic">No previous service notes recorded for this machine yet.</p>
+                  ` : `
+                    <div class="space-y-2 max-h-44 overflow-y-auto pr-1">
+                      ${machineHistory.map(log => `
+                        <div class="bg-slate-800/90 border border-slate-700 rounded-lg p-2.5 text-xs">
+                          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                            <span class="font-bold text-emerald-400">${escapeHtml(log.techName)}</span>
+                            <span>${log.date} (${log.ticketId})</span>
+                          </div>
+                          <p class="text-slate-200 leading-relaxed">${escapeHtml(log.note)}</p>
+                        </div>
+                      `).join('')}
+                    </div>
+                  `}
+                </div>
+              </div>
+
+              <!-- Right Column: Technician Action & Sign-Off Controls (6 cols) -->
+              <div class="lg:col-span-6 bg-slate-50 rounded-xl p-4 sm:p-5 border border-slate-200 space-y-4">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Update Job Status & Document Repair</h4>
+
+                <!-- Status Buttons -->
+                <div>
+                  <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1.5">Current Work Order Status</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    ${['Assigned', 'In Progress', 'Waiting on Parts', 'Completed'].map(st => `
+                      <button type="button" onclick="updateTicketStatusByTech('${t.id}', '${st}')"
+                        class="py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 transition ${
+                          t.status === st
+                            ? 'border-slate-900 bg-slate-900 text-amber-400 shadow-sm'
+                            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'
+                        }">
+                        ${st}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Upload Completion Photos -->
+                <div>
+                  <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1.5">
+                    Add Photos of Completed Work
+                  </label>
+                  <label class="cursor-pointer flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-white text-slate-700 font-bold text-xs transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>Snap / Upload Repair Photo</span>
+                    <input type="file" accept="image/*" capture="environment" multiple onchange="handleTechCompletionPhoto('${t.id}', event)" class="hidden" />
+                  </label>
+
+                  <!-- Existing + Staged Completion Photos -->
+                  <div class="grid grid-cols-3 gap-2 mt-2.5 empty:hidden">
+                    ${(t.completionPhotos || []).map((src, i) => `
+                      <div class="relative rounded-lg overflow-hidden border border-emerald-400 aspect-video">
+                        <img src="${src}" onclick="openLightbox('${src}', '${t.id} Completed Work #${i + 1}')" class="w-full h-full object-cover cursor-zoom-in" />
+                        <span class="absolute bottom-1 left-1 bg-emerald-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">Saved</span>
+                      </div>
+                    `).join('')}
+                    ${stagedPhotos.map((src, i) => `
+                      <div class="relative rounded-lg overflow-hidden border border-amber-400 aspect-video">
+                        <img src="${src}" class="w-full h-full object-cover" />
+                        <span class="absolute bottom-1 left-1 bg-amber-500 text-slate-950 text-[9px] font-bold px-1.5 py-0.5 rounded">New</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Machine Handoff Note Input -->
+                <div>
+                  <label for="tech-note-${t.id}" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+                    Leave Machine Service Note (For Next Tech)
+                  </label>
+                  <textarea id="tech-note-${t.id}" rows="2"
+                    placeholder="Record root cause, parts replaced, torque specs, or warnings for the next person servicing ${escapeHtml(t.machine)}..."
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 bg-white focus:border-amber-500 outline-none"></textarea>
+                </div>
+
+                <button type="button" onclick="saveTechWorkLog('${t.id}')"
+                  class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs uppercase tracking-wider shadow-sm transition">
+                  Save Repair Photos & Machine Log Entry
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateTicketStatusByTech(ticketId, newStatus) {
+      const ticket = appState.tickets.find(t => t.id === ticketId);
+      if (!ticket) return;
+      ticket.status = newStatus;
+      saveState();
+      renderTechWorkbench();
+      showToast(`${ticketId} marked as "${newStatus}"`, 'success');
+    }
+
+    async function handleTechCompletionPhoto(ticketId, event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      if (!pendingTechCompletionPhotos[ticketId]) {
+        pendingTechCompletionPhotos[ticketId] = [];
+      }
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImageFile(file);
+          pendingTechCompletionPhotos[ticketId].push(dataUrl);
+        } catch (err) {
+          showToast('Failed to process photo.', 'error');
+        }
+      }
+      event.target.value = '';
+      renderTechWorkbench();
+    }
+
+    function saveTechWorkLog(ticketId) {
+      const ticket = appState.tickets.find(t => t.id === ticketId);
+      if (!ticket) return;
+
+      const noteEl = document.getElementById(`tech-note-${ticketId}`);
+      const noteText = noteEl ? noteEl.value.trim() : '';
+      const staged = pendingTechCompletionPhotos[ticketId] || [];
+
+      if (!noteText && staged.length === 0) {
+        showToast('Please add a machine note or upload a repair photo first.', 'info');
+        return;
+      }
+
+      if (staged.length > 0) {
+        ticket.completionPhotos = [...(ticket.completionPhotos || []), ...staged];
+        delete pendingTechCompletionPhotos[ticketId];
+      }
+
+      if (noteText) {
+        const activeTech = appState.technicians.find(t => t.id === appState.activeTechId);
+        const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+        appState.machineLogs.unshift({
+          id: `LOG-${Date.now()}`,
+          machine: ticket.machine,
+          ticketId: ticket.id,
+          date: dateStr,
+          techName: activeTech ? activeTech.name : 'Maintenance Tech',
+          note: noteText
+        });
+      }
+
+      saveState();
+      renderTechWorkbench();
+      showToast(`Saved work log & photos to ${ticket.machine}!`, 'success');
+    }
+
+    // =========================================================================
+    // MODAL 1: TICKET INSPECTOR & MANAGER DISPATCH MODAL
+    // =========================================================================
+    function openTicketModal(ticketId) {
+      const ticket = appState.tickets.find(t => t.id === ticketId);
+      if (!ticket) return;
+      activeModalTicketId = ticketId;
+
+      document.getElementById('modal-ticket-id').textContent = ticket.id;
+      const statusBadge = document.getElementById('modal-ticket-status-badge');
+      statusBadge.outerHTML = `<span id="modal-ticket-status-badge">${getStatusBadge(ticket.status)}</span>`;
+
+      document.getElementById('modal-building').textContent = ticket.building;
+      document.getElementById('modal-category').textContent = ticket.category;
+      document.getElementById('modal-priority-text').textContent = `${ticket.priority} Priority`;
+      document.getElementById('modal-machine').textContent = ticket.machine;
+      document.getElementById('modal-reporter').textContent = ticket.reporter;
+      document.getElementById('modal-created').textContent = ticket.createdAt;
+      document.getElementById('modal-description').textContent = ticket.description;
+
+      // Populate Floor Photos
+      const floorPhotosEl = document.getElementById('modal-floor-photos');
+      if (ticket.floorPhotos && ticket.floorPhotos.length > 0) {
+        floorPhotosEl.innerHTML = ticket.floorPhotos.map((src, i) => `
+          <img src="${src}" onclick="openLightbox('${src}', '${ticket.id} Floor Photo #${i + 1}')"
+            class="cursor-zoom-in rounded-xl border border-slate-300 aspect-video object-cover w-full" />
+        `).join('');
+      } else {
+        floorPhotosEl.innerHTML = `<p class="col-span-3 text-xs text-slate-400 italic">No floor photos attached.</p>`;
+      }
+
+      // Populate Manager Dispatch Form
+      populateTechnicianDropdowns();
+      document.getElementById('modal-assign-tech').value = ticket.assignedTechId || '';
+      document.getElementById('modal-schedule-window').value = ticket.scheduleWindow || 'Today';
+      document.getElementById('modal-priority-select').value = ticket.priority || 'Medium';
+      document.getElementById('modal-due-date').value = ticket.dueDate || '';
+      document.getElementById('modal-manager-notes').value = ticket.managerNotes || '';
+
+      // Populate Completion Photos
+      const compPhotosEl = document.getElementById('modal-completion-photos');
+      const techSummaryEl = document.getElementById('modal-tech-summary');
+      if (ticket.completionPhotos && ticket.completionPhotos.length > 0) {
+        compPhotosEl.innerHTML = ticket.completionPhotos.map((src, i) => `
+          <img src="${src}" onclick="openLightbox('${src}', '${ticket.id} Completion Photo #${i + 1}')"
+            class="cursor-zoom-in rounded-xl border border-emerald-400 aspect-video object-cover w-full" />
+        `).join('');
+        techSummaryEl.textContent = `${ticket.completionPhotos.length} completion verification photo(s) attached.`;
+      } else {
+        compPhotosEl.innerHTML = '';
+        techSummaryEl.textContent = 'No completion photos uploaded yet.';
+      }
+
+      // Populate Persistent Machine Service History
+      document.getElementById('modal-history-machine-label').textContent = ticket.machine;
+      const historyList = document.getElementById('modal-machine-history-list');
+      const logs = appState.machineLogs.filter(l => l.machine === ticket.machine);
+      if (logs.length === 0) {
+        historyList.innerHTML = `<p class="text-xs text-slate-400 italic">No prior maintenance history logged for this machine.</p>`;
+      } else {
+        historyList.innerHTML = logs.map(log => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <div class="flex items-center justify-between font-bold text-slate-700 mb-1">
+              <span>👷 ${escapeHtml(log.techName)}</span>
+              <span class="font-mono text-[11px] text-slate-500">${log.date} • ${log.ticketId}</span>
+            </div>
+            <p class="text-slate-700 leading-relaxed">${escapeHtml(log.note)}</p>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('ticket-modal').classList.remove('hidden');
+    }
+
+    function closeTicketModal() {
+      document.getElementById('ticket-modal').classList.add('hidden');
+      activeModalTicketId = null;
+    }
+
+    function saveManagerDispatch() {
+      if (!activeModalTicketId) return;
+      const ticket = appState.tickets.find(t => t.id === activeModalTicketId);
+      if (!ticket) return;
+
+      const techId = document.getElementById('modal-assign-tech').value;
+      ticket.assignedTechId = techId;
+      ticket.scheduleWindow = document.getElementById('modal-schedule-window').value;
+      ticket.priority = document.getElementById('modal-priority-select').value;
+      ticket.dueDate = document.getElementById('modal-due-date').value;
+      ticket.managerNotes = document.getElementById('modal-manager-notes').value.trim();
+
+      if (techId && ticket.status === 'Open') {
+        ticket.status = 'Assigned';
+      } else if (!techId && ticket.status === 'Assigned') {
+        ticket.status = 'Open';
+      }
+
+      saveState();
+      closeTicketModal();
+      if (appState.currentView === 'manager') renderManagerDashboard();
+      if (appState.currentView === 'operator') renderOperatorFeed();
+      if (appState.currentView === 'tech') renderTechWorkbench();
+
+      showToast(`Updated dispatch schedule for ${ticket.id}`, 'success');
+    }
+
+    // =========================================================================
+    // MODAL 2 & 3 & 4 HELPERS (ADD TECH, CLOUD GUIDE, LIGHTBOX, RESET)
+    // =========================================================================
+    function openAddTechModal() {
+      document.getElementById('add-tech-modal').classList.remove('hidden');
+    }
+    function closeAddTechModal() {
+      document.getElementById('add-tech-modal').classList.add('hidden');
+    }
+    function handleAddTechnician(event) {
+      event.preventDefault();
+      const name = document.getElementById('new-tech-name').value.trim();
+      const specialty = document.getElementById('new-tech-specialty').value.trim();
+      const shift = document.getElementById('new-tech-shift').value;
+
+      const newTech = {
+        id: `TECH-${Date.now().toString().slice(-4)}`,
+        name,
+        specialty,
+        shift
+      };
+      appState.technicians.push(newTech);
+      saveState();
+      populateTechnicianDropdowns();
+      renderManagerDashboard();
+      event.target.reset();
+      closeAddTechModal();
+      showToast(`Added ${name} to maintenance roster`, 'success');
+    }
+
+    function openGuideModal() {
+      document.getElementById('guide-modal').classList.remove('hidden');
+    }
+    function closeGuideModal() {
+      document.getElementById('guide-modal').classList.add('hidden');
+    }
+
+    function openLightbox(src, caption) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-caption').textContent = caption || 'Maintenance Photo';
+      document.getElementById('lightbox-modal').classList.remove('hidden');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox-modal').classList.add('hidden');
+    }
+
+    function confirmResetDemo() {
+      // Custom non-blocking confirmation toast banner instead of window.confirm()
+      const container = document.getElementById('toast-container');
+      const box = document.createElement('div');
+      box.className = 'pointer-events-auto bg-slate-900 text-white p-4 rounded-xl shadow-2xl border border-amber-500 flex flex-col gap-2.5';
+      box.innerHTML = `
+        <div class="text-xs font-bold">Reset all tickets, photos & logs back to factory demo state?</div>
+        <div class="flex justify-end gap-2">
+          <button onclick="this.closest('div.pointer-events-auto').remove()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold">Cancel</button>
+          <button onclick="executeDemoReset()" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold">Yes, Reset Data</button>
+        </div>
+      `;
+      container.appendChild(box);
+    }
+
+    function executeDemoReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = getDefaultState();
+      saveState();
+      document.getElementById('toast-container').innerHTML = '';
+      populateTechnicianDropdowns();
+      switchView(appState.currentView);
+      showToast('Demo environment restored to defaults.', 'info');
+    }
+
+    // =========================================================================
+    // UI BADGES, TOASTS & ESCAPING UTILITIES
+    // =========================================================================
+    function getPriorityBadge(priority) {
+      const styles = {
+        Low: 'bg-slate-100 text-slate-700 border-slate-300',
+        Medium: 'bg-blue-50 text-blue-700 border-blue-200',
+        High: 'bg-amber-50 text-amber-800 border-amber-300',
+        Critical: 'bg-red-600 text-white border-red-700 animate-pulse'
+      };
+      return `<span class="px-2 py-0.5 rounded text-[11px] font-extrabold uppercase border ${styles[priority] || styles.Medium}">${escapeHtml(priority)}</span>`;
+    }
+
+    function getStatusBadge(status) {
+      const styles = {
+        'Open': 'bg-red-50 text-red-700 border-red-200',
+        'Assigned': 'bg-sky-50 text-sky-700 border-sky-200',
+        'In Progress': 'bg-amber-100 text-amber-800 border-amber-300',
+        'Waiting on Parts': 'bg-purple-50 text-purple-700 border-purple-200',
+        'Completed': 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      };
+      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${styles[status] || styles.Open}">${escapeHtml(status)}</span>`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-900 border-emerald-500 text-white',
+        error: 'bg-red-900 border-red-500 text-white',
+        info: 'bg-slate-900 border-amber-500 text-white'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl border text-xs font-bold flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <span>${escapeHtml(message)}</span>
+        <button onclick="this.parentElement.remove()" class="text-white/70 hover:text-white">✕</button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 4000);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
