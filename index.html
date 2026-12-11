@@ -51,7 +51,7 @@
           ● DEMO / OFFLINE FALLBACK
         </span>
         <span class="text-slate-400">
-          SCRIPT_URL: <code id="banner-script-url" class="font-mono text-slate-200 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">YOUR_APPS_SCRIPT_WEB_APP_URL_HERE</code>
+          SCRIPT_URL: <code id="banner-script-url" class="font-mono text-slate-200 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">https://script.google.com/macros/s/AKfycbzTFveJtIzEBjcUM8r9LVtHksCatQTqteIp0ATovvkD1Y0yFooymBY874TroExz8GuN/exec</code>
         </span>
         <span class="text-slate-400">
           APP_ACCESS_KEY: <code id="banner-access-key" class="font-mono text-emerald-300 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">mnt_9xK4pL2vR8wlmnopQ6zT3mN7b</code>
@@ -424,7 +424,7 @@
             <li><strong>GET requests:</strong> <code class="font-mono text-xs">${SCRIPT_URL}?key=mnt_9xK4pL2vR8wlmnopQ6zT3mN7b</code></li>
             <li><strong>POST requests:</strong> <code class="font-mono text-xs">Content-Type: text/plain;charset=utf-8</code> with JSON body <code class="font-mono text-xs">{ key, action, ...payload }</code></li>
             <li><strong>Actions used:</strong> <code class="font-mono text-xs">createTicket</code>, <code class="font-mono text-xs">assignTicket</code>, <code class="font-mono text-xs">updateStatus</code>, <code class="font-mono text-xs">addMachineNote</code></li>
-            <li><strong>Demo/Offline Fallback:</strong> While <code class="font-mono text-xs">SCRIPT_URL</code> equals <code class="font-mono text-xs">YOUR_APPS_SCRIPT_WEB_APP_URL_HERE</code> (or if a network error occurs), all actions persist locally in <code class="font-mono text-xs">localStorage</code> so you can test every workflow immediately.</li>
+            <li><strong>Demo/Offline Fallback:</strong> While <code class="font-mono text-xs">SCRIPT_URL</code> equals <code class="font-mono text-xs">https://script.google.com/macros/s/AKfycbzTFveJtIzEBjcUM8r9LVtHksCatQTqteIp0ATovvkD1Y0yFooymBY874TroExz8GuN/exec</code> (or if a network error occurs), all actions persist locally in <code class="font-mono text-xs">localStorage</code> so you can test every workflow immediately.</li>
           </ul>
         </div>
       </div>
@@ -446,7 +446,7 @@
     // 1. CONFIGURATION CONSTANTS
     // =======================================================================
     const APP_ACCESS_KEY = 'mnt_9xK4pL2vR8wlmnopQ6zT3mN7b';
-    const SCRIPT_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzTFveJtIzEBjcUM8r9LVtHksCatQTqteIp0ATovvkD1Y0yFooymBY874TroExz8GuN/exec';
     const STORAGE_KEY = 'mainttrack_pro_v2_state';
 
     const QUICK_ASSETS = [
@@ -465,7 +465,7 @@
       return Boolean(
         SCRIPT_URL &&
         SCRIPT_URL.trim() !== '' &&
-        SCRIPT_URL.trim() !== 'YOUR_APPS_SCRIPT_WEB_APP_URL_HERE' &&
+        SCRIPT_URL.trim() !== 'https://script.google.com/macros/s/AKfycbzTFveJtIzEBjcUM8r9LVtHksCatQTqteIp0ATovvkD1Y0yFooymBY874TroExz8GuN/exec' &&
         SCRIPT_URL.startsWith('https://')
       );
     }
